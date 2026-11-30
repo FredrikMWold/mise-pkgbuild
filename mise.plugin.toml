@@ -1,0 +1,4 @@
+[package-manager]
+requires = ["git", "makepkg", "pacman", "sudo"]
+supports_version_pins = false
+os = ["linux"]
