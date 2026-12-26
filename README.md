@@ -33,3 +33,7 @@ HTTPS sources.
 The checkout, sources and built packages live in `$XDG_CACHE_HOME/mise-pkgbuild`; the built
 commit and package names in `$XDG_STATE_HOME/mise-pkgbuild`. Remote lookups time out after
 10 seconds and are cached for 15 minutes; an unreachable origin counts as up to date.
+
+## Testing
+
+`test/smoke.sh [owner/repo] [apply flags]` runs the installed plugin against a throwaway config, for example `test/smoke.sh FredrikMWold/home-theater --dry-run`. It turns mise history off for the run.
