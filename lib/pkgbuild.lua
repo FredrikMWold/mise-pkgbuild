@@ -102,6 +102,13 @@ function M.current(name)
     return head == nil or head == state.commit, version
 end
 
+local select_auth = [[
+auth=sudo
+if [ ! -t 0 ] && [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ] && command -v pkexec >/dev/null; then
+  auth=pkexec
+fi
+]]
+
 -- Clones or fast-forwards the repository, builds its PKGBUILD with makepkg and
 -- installs the result, then records the commit and package names.
 function M.install(name)
@@ -159,9 +166,23 @@ printf '%s\n%s\n%s\n' "$pkgdir" "$gitconfig" "$(git -C "$dir/repo" rev-parse HEA
         error("the PKGBUILD in " .. url .. " declares no packages")
     end
 
-    -- Streamed so the build is visible and sudo can ask for a password when
-    -- makepkg installs dependencies and the built package.
-    local code = cmd.stream("makepkg --syncdeps --install --force --cleanbuild --noconfirm", {
+    -- Load makepkg's usual config, including user overrides, before setting a default.
+    local code = cmd.stream(select_auth .. [[
+set -e
+if [ "$auth" = pkexec ]; then
+  conf=$(mktemp)
+  trap 'rm -f "$conf"' EXIT
+  export PKGBUILD_BASE_CONF="${MAKEPKG_CONF:-/etc/makepkg.conf}"
+  cat >"$conf" <<'EOF'
+source_makepkg_config "$PKGBUILD_BASE_CONF"
+if (( ! ${#PACMAN_AUTH[@]} )); then
+  PACMAN_AUTH=(pkexec)
+fi
+EOF
+  export MAKEPKG_CONF="$conf"
+fi
+makepkg --syncdeps --install --force --cleanbuild --noconfirm
+]], {
         cwd = pkgdir,
         env = {
             MAKEPKG_GIT_CONFIG = gitconfig,
@@ -185,7 +206,7 @@ function M.uninstall(name)
     if not state then
         error(name .. " was not installed by the pkgbuild plugin")
     end
-    local code = cmd.stream("sudo pacman -R --noconfirm -- $PKGNAMES", {
+    local code = cmd.stream(select_auth .. [["$auth" /usr/bin/pacman -R --noconfirm -- $PKGNAMES]], {
         env = { PKGNAMES = table.concat(state.pkgnames, " ") },
     })
     if code ~= 0 then

@@ -22,8 +22,10 @@ The PKGBUILD is read from `pkgbuild/PKGBUILD`, or `PKGBUILD` at the repository r
 | `mise bootstrap packages upgrade` | the same build, only for packages behind their origin |
 | `mise bootstrap packages prune --manager pkgbuild` | `sudo pacman -R`, only for packages mise installed |
 
-Installing needs root, so makepkg and pacman run in the terminal and sudo asks for your
-password. This goes against mise's rule that plugins never elevate, the same way the built-in
+Installing and pruning use sudo in a terminal. In a graphical session without a
+terminal, the plugin uses polkit (`pkexec`) when available. Builds still run
+as your user and respect an existing makepkg `PACMAN_AUTH`.
+This goes against mise's rule that plugins never elevate, the same way the built-in
 `aur` manager lets yay call sudo.
 
 makepkg ignores the user's git config, so the plugin hands it a config with your
@@ -35,5 +37,7 @@ commit and package names in `$XDG_STATE_HOME/mise-pkgbuild`. Remote lookups time
 10 seconds and are cached for 15 minutes; an unreachable origin counts as up to date.
 
 ## Testing
+
+`test/polkit.sh` checks package authentication with stubs instead of installing packages.
 
 `test/smoke.sh [owner/repo] [apply flags]` runs the installed plugin against a throwaway config, for example `test/smoke.sh FredrikMWold/home-theater --dry-run`. It turns mise history off for the run.
