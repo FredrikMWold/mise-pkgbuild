@@ -16,6 +16,18 @@ package.loaded.cmd = {
 local plugin = require("lib.pkgbuild")
 plugin.install("test/fixture")
 plugin.state = function() return { pkgnames = { "fixture" } } end
+plugin.installed_version = function() return "1.0-1" end
+plugin.remote_head = function() return "newer" end
+package.loaded.pkgbuild = plugin
+PLUGIN = {}
+dofile("hooks/package_installed.lua")
+local function status(version)
+    return PLUGIN:PackageInstalled({packages = {{name = "test/fixture", version = version}}}).packages[1].state
+end
+assert(status(nil) == "missing")
+assert(status("1.0-1") == "installed")
+plugin.installed_version = function() return nil end
+assert(status("1.0-1") == "missing")
 package.loaded.cmd.stream = function(command)
     local file = assert(io.open(arg[1], "w"))
     file:write(command)

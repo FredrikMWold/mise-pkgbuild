@@ -22,6 +22,9 @@ The PKGBUILD is read from `pkgbuild/PKGBUILD`, or `PKGBUILD` at the repository r
 | `mise bootstrap packages upgrade` | the same build, only for packages behind their origin |
 | `mise bootstrap packages prune --manager pkgbuild` | `sudo pacman -R`, only for packages mise installed |
 
+Pruning checks the recorded package names with pacman, even if the source
+repository has newer commits. Add `--dry-run` to preview removals.
+
 Installing and pruning use sudo in a terminal. In a graphical session without a
 terminal, the plugin uses polkit (`pkexec`) when available. Builds still run
 as your user and respect an existing makepkg `PACMAN_AUTH`.

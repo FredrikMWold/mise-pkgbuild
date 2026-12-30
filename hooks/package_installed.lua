@@ -5,7 +5,8 @@ local pkgbuild = require("pkgbuild")
 function PLUGIN:PackageInstalled(ctx)
     local results = {}
     for _, pkg in ipairs(ctx.packages) do
-        local current, version = pkgbuild.current(pkg.name)
+        -- Prune passes the recorded version; "latest" passes nil. An older build still exists.
+        local current, version = pkgbuild.current(pkg.name, pkg.version ~= nil)
         table.insert(results, {
             name = pkg.name,
             state = current and "installed" or "missing",

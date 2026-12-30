@@ -89,7 +89,7 @@ exit 0
 end
 
 -- True when the recorded install exists in pacman and matches the origin's head.
-function M.current(name)
+function M.current(name, installed_only)
     local state = M.state(name)
     if not state then
         return false, nil
@@ -97,6 +97,9 @@ function M.current(name)
     local version = M.installed_version(state.pkgnames)
     if not version then
         return false, nil
+    end
+    if installed_only then
+        return true, version
     end
     local head = M.remote_head(name)
     return head == nil or head == state.commit, version
